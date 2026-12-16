@@ -1,0 +1,117 @@
+---
+import { NAV, SITE, SOCIALS } from '../../consts';
+import SocialIcon from '../ui/SocialIcon.astro';
+
+/**
+ * The site's primary navigation, as a column pinned to the left edge from lg up:
+ * avatar, name, tagline, a vertical nav, and the social links pinned to the bottom.
+ * Below lg it collapses into an ordinary block at the top of the page — no toggle,
+ * no JS, so the budget stays at zero additional scripts.
+ */
+interface Props {
+  /** Current pathname, used to mark the active nav item. */
+  path: string;
+}
+
+const { path } = Astro.props;
+
+const initials = SITE.title
+  .split(/\s+/)
+  .map((word) => word[0])
+  .join('');
+
+const here = path.length > 1 ? path.replace(/\/$/, '') : path;
+const inSection = (href: string) => here === href || here.startsWith(`${href}/`);
+
+/**
+ * A section stays current on its detail pages (`/devlog/foo` lights up Devlog). Projects
+ * lives at `/` with detail pages at `/<slug>`, so a single-segment path that no other
+ * nav item claims counts as Projects.
+ */
+const isActive = (href: string) => {
+  if (href !== '/') return inSection(href);
+  const claimed = NAV.some((item) => item.href !== '/' && inSection(item.href));
+  return !claimed && here !== '/styles' && here.split('/').length <= 2;
+};
+
+/** Small outline icons keyed by nav label (24×24, stroke-based). */
+const NAV_ICONS: Record<string, string> = {
+  Projects: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+  About: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+  Devlog: 'M5 4h14v16H5zM9 9h6M9 13h6M9 17h3',
+  Research: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5 20 20',
+};
+---
+
+<aside
+  aria-label="Sidebar"
+  class="flex flex-col gap-6 border-b border-line bg-surface-sunken px-6 py-8 lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:w-65 lg:gap-10 wide:w-75 lg:overflow-y-auto lg:border-r lg:border-b-0 lg:px-0 lg:py-12"
+>
+  <header
+    class="flex items-center gap-4 lg:flex-col lg:items-start lg:gap-5 lg:px-10 wide:pr-5 wide:pl-14"
+  >
+    {/* Decorative monogram; the name beside it is the home link. Swap for a photo later. */}
+    <div
+      aria-hidden="true"
+      class="flex size-16 shrink-0 items-center justify-center rounded-full bg-accent-soft font-display text-h2 text-content shadow-card ring-4 ring-surface lg:size-26"
+    >
+      {initials}
+    </div>
+    <div class="flex flex-col gap-3">
+      <a href="/" class="text-title text-content-faint hover:text-accent">
+        {SITE.title}
+      </a>
+      <p class="text-body-sm text-content-subtle" style="word-spacing: 1px">{SITE.tagline}</p>
+    </div>
+  </header>
+
+  <nav aria-label="Primary" class="lg:flex-1">
+    <ul class="flex flex-wrap gap-1 lg:flex-col lg:px-4 wide:px-9">
+      {NAV.map((item) => {
+        const active = isActive(item.href);
+        const icon = NAV_ICONS[item.label];
+        return (
+          <li>
+            <a
+              href={item.href}
+              aria-current={active ? 'page' : undefined}
+              class:list={[
+                'flex items-center gap-3 rounded-xl px-4 py-2.5 text-label uppercase transition-colors duration-(--duration-fast)',
+                active
+                  ? 'bg-surface-hover text-content'
+                  : 'text-content-muted hover:bg-surface-hover hover:text-content',
+              ]}
+            >
+              {icon && (
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="size-4 shrink-0"
+                  aria-hidden="true"
+                >
+                  <path d={icon} />
+                </svg>
+              )}
+              {item.label}
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </nav>
+
+  <div id="contact" class="-ml-2.5 lg:ml-0 lg:px-7.5 wide:pl-10.5">
+    <ul class="flex items-center gap-1" aria-label="Social links">
+      {SOCIALS.map((s) => (
+        <li>
+          <SocialIcon href={s.href} label={s.label} />
+        </li>
+      ))}
+    </ul>
+  </div>
+</aside>

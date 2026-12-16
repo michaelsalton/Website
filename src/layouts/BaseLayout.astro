@@ -1,13 +1,15 @@
 ---
 /**
- * The only place <html>, <head> and <body> are written. Every other layout and page
- * composes through this one so the head, header, footer and skip link stay consistent.
+ * The only place <html>, <head> and <body> are written. Every page composes through
+ * this one so the head, sidebar, topbar, footer and skip link stay consistent.
+ *
+ * Shell: a fixed sidebar on the left (lg+), and a content column holding a sticky
+ * section bar, the page, and the footer.
  */
-import Footer from '../components/layout/Footer.astro';
-import Header from '../components/layout/Header.astro';
+import Sidebar from '../components/layout/Sidebar.astro';
 import SmoothScroll from '../components/layout/SmoothScroll.astro';
+import Topbar from '../components/layout/Topbar.astro';
 import BaseHead from '../components/seo/BaseHead.astro';
-import CustomCursor from '../components/ui/CustomCursor.astro';
 import { SITE } from '../consts';
 import '../styles/global.css';
 
@@ -19,13 +21,12 @@ interface Props {
   publishedTime?: Date;
   modifiedTime?: Date;
   noindex?: boolean;
-  /** Enables transparent header overlay mode for the hero section. */
-  heroMode?: boolean;
-  /** Single-page mode: hides header, footer, smooth scroll; locks viewport. */
-  singlePage?: boolean;
+  /** Section named in the topbar. Defaults to the page title, or "Home" without one. */
+  section?: string;
 }
 
-const props = Astro.props;
+const { section, ...props } = Astro.props;
+const year = new Date().getFullYear();
 ---
 
 <!doctype html>
@@ -33,7 +34,7 @@ const props = Astro.props;
   <head>
     <BaseHead {...props} />
   </head>
-  <body class:list={[props.singlePage ? 'h-dvh overflow-hidden' : 'flex min-h-dvh flex-col']}>
+  <body class="min-h-dvh">
     <a
       href="#main"
       class="sr-only-focusable absolute left-4 top-4 z-100 rounded-md bg-accent px-4 py-2 text-on-accent"
@@ -41,24 +42,21 @@ const props = Astro.props;
       Skip to content
     </a>
 
-    {!props.singlePage && <SmoothScroll />}
-    <CustomCursor />
-    <Header overlay={props.singlePage || props.heroMode} />
+    <SmoothScroll />
+    <Sidebar path={Astro.url.pathname} />
 
-    <main id="main" class={props.singlePage ? '' : 'flex-1'}>
-      <slot />
-    </main>
+    <div class="flex min-h-dvh flex-col lg:pl-65 wide:pl-75">
+      <Topbar section={section ?? props.title ?? 'Home'} />
 
-    {!props.singlePage && <Footer />}
+      <main id="main" class="flex-1">
+        <slot />
+      </main>
 
-    <!-- Page-load curtain: covers the viewport and lifts to reveal content.
-         Skipped when returning from a project page (which has its own transition). -->
-    <div class="page-curtain" aria-hidden="true"></div>
-    <script>
-    if (sessionStorage.getItem('skip-curtain')) {
-      sessionStorage.removeItem('skip-curtain');
-      document.querySelector('.page-curtain')?.remove();
-    }
-    </script>
+      <footer
+        class="mx-4 border-t border-line py-6 text-center text-micro text-content-subtle sm:mx-6 lg:mx-10"
+      >
+        © {year} {SITE.title}
+      </footer>
+    </div>
   </body>
 </html>

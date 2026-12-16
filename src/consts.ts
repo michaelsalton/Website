@@ -9,7 +9,7 @@
 export const SITE = {
   title: 'Michael Salton',
   /** Used as the default <title> suffix and in the JSON-LD / OG tags. */
-  tagline: 'Software developer, computer graphics',
+  tagline: 'Graphics Engineer, MS @ Concordia',
   description:
     'Portfolio of Michael Salton — real-time graphics, rendering, and web engineering. Projects, writing, and interactive WebGL demos.',
   /** Two candidates exist (michael@lootzysoft.com, msalton6@gmail.com) — pick one. */
@@ -20,13 +20,15 @@ export const SITE = {
 } as const;
 
 export const NAV = [
-  { href: '/#about', label: 'About' },
-  { href: '/#projects', label: 'Projects' },
-  { href: '#footer', label: 'Contact' },
+  { href: '/devlog', label: 'Devlog' },
+  { href: '/', label: 'Projects' },
+  { href: '/research', label: 'Research' },
+  { href: '/about', label: 'About' },
 ] as const;
 
 export const SOCIALS = [
   { href: `mailto:${SITE.email}`, label: 'Email' },
   { href: 'https://www.linkedin.com/in/', label: 'LinkedIn' },
   { href: 'https://github.com/michaelsalton', label: 'GitHub' },
+  { href: 'https://www.youtube.com/@MichaelSalton', label: 'YouTube' },
 ] as const;

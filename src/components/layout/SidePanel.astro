@@ -1,0 +1,59 @@
+---
+/**
+ * Chirpy's right-hand panel (`#panel-wrapper`), reduced to a post's sticky "Contents"
+ * table of contents. Renders nothing when there are no headings.
+ *
+ * Hidden below xl. The TOC is built from `render()`'s heading list at build time, so
+ * there is no tocbot and no active-section highlight — that needs JS.
+ */
+
+interface Props {
+  /** A post's headings, from `render()`. h2s and h3s become the Contents list. */
+  toc?: { depth: number; slug: string; text: string }[];
+}
+
+/** Chirpy's TOC covers h2 and h3: each h2 with its h3s nested beneath it. */
+type TocItem = { slug: string; text: string; children: { slug: string; text: string }[] };
+const toc: TocItem[] = [];
+for (const h of Astro.props.toc ?? []) {
+  if (h.depth === 2) toc.push({ slug: h.slug, text: h.text, children: [] });
+  else if (h.depth === 3 && toc.length > 0) toc.at(-1)?.children.push(h);
+}
+
+const tocLink =
+  'block truncate py-1.5 pl-5 text-content-subtle transition-colors duration-(--duration-fast) hover:text-highlight';
+---
+
+{toc.length > 0 && (
+  <aside aria-label="Panel" class="hidden text-content-subtle xl:block xl:h-full">
+    <section
+      aria-labelledby="toc-heading"
+      class="xl:sticky xl:top-16 xl:mt-12 xl:max-h-[calc(100dvh-5rem)] xl:overflow-y-auto"
+    >
+      <h2
+        id="toc-heading"
+        class="border-l border-line pb-2 pl-4 font-sans text-body font-semibold text-content-muted"
+      >
+        Contents
+      </h2>
+      <nav aria-labelledby="toc-heading" class="border-l border-line">
+        <ul class="text-caption">
+          {toc.map((h) => (
+            <li>
+              <a href={`#${h.slug}`} class={tocLink}>{h.text}</a>
+              {h.children.length > 0 && (
+                <ul class="pl-3">
+                  {h.children.map((c) => (
+                    <li>
+                      <a href={`#${c.slug}`} class={tocLink}>{c.text}</a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </section>
+  </aside>
+)}

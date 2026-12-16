@@ -79,9 +79,34 @@ interface Chip {
 
 const SURFACES: Chip[] = [
   { token: 'surface', base: 'bg-surface', role: 'page ground' },
-  { token: 'surface-sunken', base: 'bg-surface-sunken', role: 'tag chips, demo frame' },
-  { token: 'surface-raised', base: 'bg-surface-raised', role: 'cards — white lifts off the cream' },
-  { token: 'surface-inverse', base: 'bg-surface-inverse', role: 'footer band, code panels' },
+  { token: 'surface-sunken', base: 'bg-surface-sunken', role: 'sidebar, inline code' },
+  {
+    token: 'surface-code',
+    base: 'bg-surface-code',
+    role: 'code blocks — one notch below the page',
+  },
+  {
+    token: 'surface-hover',
+    base: 'bg-surface-hover',
+    under: 'bg-surface-sunken',
+    role: 'active and hovered sidebar item',
+  },
+  {
+    token: 'surface-raised',
+    base: 'bg-surface-raised',
+    role: 'cards — one notch above the page, plus shadow-card',
+  },
+  {
+    token: 'card-hover',
+    base: 'bg-card-hover',
+    under: 'bg-surface-raised',
+    role: 'wash over a hovered post card (Chirpy card-hover-bg at 30%)',
+  },
+  {
+    token: 'surface-inverse',
+    base: 'bg-surface-inverse',
+    role: 'light ground for the inverse button demo',
+  },
   {
     token: 'overlay',
     base: 'bg-overlay',
@@ -98,13 +123,18 @@ const SURFACES: Chip[] = [
 
 const BRAND: Chip[] = [
   { token: 'accent', base: 'bg-accent', role: 'links, primary button, card hover border' },
-  { token: 'accent-hover', base: 'bg-accent-hover', role: 'button and link hover' },
+  {
+    token: 'accent-hover',
+    base: 'bg-accent-hover',
+    role: 'content link hover — Chirpy orange, 4.48:1',
+  },
   {
     token: 'accent-soft',
     base: 'bg-accent-soft',
-    role: 'the brand colour — nav pill, inline code, footer link hover. A fill only.',
+    role: 'dark slate — avatar, ::selection, focus ring on inverse. A fill only.',
   },
-  { token: 'highlight', base: 'bg-highlight', role: 'eyebrows, the 404 code, tag hover' },
+  { token: 'accent-line', base: 'bg-accent-line', role: 'hairline under content links' },
+  { token: 'highlight', base: 'bg-highlight', role: 'eyebrows, the 404 code' },
   {
     token: 'highlight-soft',
     base: 'bg-highlight-soft',
@@ -113,7 +143,13 @@ const BRAND: Chip[] = [
 ];
 
 const CONTENT: Chip[] = [
-  { token: 'content', base: 'bg-surface', sample: 'text-content', role: 'headings and body' },
+  {
+    token: 'content-strong',
+    base: 'bg-surface',
+    sample: 'text-content-strong',
+    role: 'headings',
+  },
+  { token: 'content', base: 'bg-surface', sample: 'text-content', role: 'body copy' },
   {
     token: 'content-muted',
     base: 'bg-surface',
@@ -130,7 +166,7 @@ const CONTENT: Chip[] = [
     token: 'content-faint',
     base: 'bg-surface',
     sample: 'text-content-faint',
-    role: 'large text only — 3.4:1 on surface',
+    role: 'large text only — 3.48:1 on surface; the sidebar site title',
   },
   {
     token: 'content-inverse',
@@ -217,6 +253,12 @@ const LADDER: Specimen[] = [
     sample: 'Real-time graphics',
   },
   {
+    token: 'title',
+    size: 'text-title',
+    role: 'the sidebar site title — Source Sans at 900',
+    sample: 'Michael Salton',
+  },
+  {
     token: 'h1',
     size: 'text-h1',
     display: true,
@@ -236,6 +278,13 @@ const LADDER: Specimen[] = [
     display: true,
     role: 'card titles and subheads',
     sample: 'A path tracer in the browser',
+  },
+  {
+    token: 'h4',
+    size: 'text-h4',
+    display: true,
+    role: 'related-post card titles',
+    sample: 'Further reading',
   },
   {
     token: 'body',
@@ -286,7 +335,7 @@ if (missingRoles.length > 0 || phantomRoles.length > 0) {
 }
 
 /** Palette tiers grouped by hue family, in stylesheet order. */
-const families = ['shell', 'ink', 'aqua', 'salmon'].map((family) => ({
+const families = ['gray', 'slate', 'blue', 'orange'].map((family) => ({
   family,
   tiers: palette
     .filter((p) => p.name.startsWith(`${family}-`))
@@ -304,7 +353,7 @@ const families = ['shell', 'ink', 'aqua', 'salmon'].map((family) => ({
 >
   <div class="space-y-16">
     <section>
-      <h2 class="text-h2 text-content">Colours</h2>
+      <h2 class="text-h2 text-content-strong">Colours</h2>
 
       {GROUPS.map((group) => (
           <div class="mt-8">
@@ -345,7 +394,7 @@ const families = ['shell', 'ink', 'aqua', 'salmon'].map((family) => ({
     </section>
 
     <section>
-      <h2 class="text-h2 text-content">Typography</h2>
+      <h2 class="text-h2 text-content-strong">Typography</h2>
 
       <ul class="mt-8 space-y-8">
         {LADDER.map((spec) => {
@@ -388,20 +437,13 @@ const families = ['shell', 'ink', 'aqua', 'salmon'].map((family) => ({
     </section>
 
     <section>
-      <h2 class="text-h2 text-content">Buttons</h2>
+      <h2 class="text-h2 text-content-strong">Buttons</h2>
 
       <div class="mt-8 space-y-10">
         <div>
           <h3 class="text-label uppercase text-highlight">Press</h3>
           <div class="mt-4">
             <KeyButton href="#buttons" class="px-8 py-4">Press me</KeyButton>
-          </div>
-        </div>
-
-        <div>
-          <h3 class="text-label uppercase text-highlight">Underline</h3>
-          <div class="mt-4">
-            <KeyButton href="#buttons" variant="underline">Underline link</KeyButton>
           </div>
         </div>
 
@@ -418,7 +460,6 @@ const families = ['shell', 'ink', 'aqua', 'salmon'].map((family) => ({
             class="on-inverse mt-4 flex flex-wrap items-center gap-5 rounded-lg bg-surface-inverse p-6"
           >
             <KeyButton href="#buttons" inverse class="px-8 py-4">Press</KeyButton>
-            <KeyButton href="#buttons" variant="underline" inverse>Underline</KeyButton>
             <KeyButton href="#buttons" variant="text" inverse>Text</KeyButton>
           </div>
         </div>

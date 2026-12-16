@@ -1,39 +1,59 @@
 ---
-import HeroDots from '../components/ui/HeroDots.astro';
-import HeroMainText from '../components/ui/HeroMainText.astro';
-import HeroSubText from '../components/ui/HeroSubText.astro';
-import SocialsTray from '../components/ui/SocialsTray.astro';
+/**
+ * The projects tab, laid out like Chirpy's "Game Projects" page: every project written
+ * out in full on one page — title, cover, 🔗 link, description, then the markdown body —
+ * separated by rules, with the shared panel beside it.
+ */
+import { render } from 'astro:content';
+import ShowcaseEntry from '../components/ui/ShowcaseEntry.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getProjects } from '../lib/content';
+
+const projects = await Promise.all(
+  (await getProjects()).map(async (project) => ({
+    project,
+    Content: (await render(project)).Content,
+  })),
+);
+
+/** "View on GitHub" for repo links, a neutral label for anything else. */
+const ctaLabel = (href: string) =>
+  /^https?:\/\/(www\.)?github\.com\//.test(href) ? 'View on GitHub' : 'Visit project';
 ---
 
-<BaseLayout singlePage>
-  {/*
-    Single-page hero. The body is locked to h-dvh, so the three blocks sit in normal
-    flow and every bit of slack lives in the two flexible spacers — they collapse first
-    as the viewport shortens, which is why nothing can overlap the way the old absolute
-    offsets did on a phone. Below the point where even the collapsed layout stops
-    fitting (a phone in landscape) the section scrolls rather than clipping the tray.
-  */}
-  <section
-    id="hero"
-    class="relative flex h-dvh flex-col items-center overflow-y-auto bg-surface-raised px-4 pt-4 pb-8 sm:px-6 sm:pb-12"
+<BaseLayout section="Projects">
+  <div
+    class="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10 xl:grid xl:grid-cols-[minmax(0,1fr)_15rem] xl:gap-10"
   >
-    <HeroDots />
+    <section id="projects" aria-labelledby="projects-heading">
+      <h1 id="projects-heading" class="sr-only">Projects</h1>
 
-    {/* Name — centred in the dot region, which takes three quarters of the slack. */}
-    <div class="relative z-10 flex w-full flex-[3] items-center justify-center">
-      <HeroMainText />
-    </div>
-
-    <div class="relative z-10 w-full shrink-0">
-      <HeroSubText />
-    </div>
-
-    {/* The remaining quarter, between the copy and the tray. */}
-    <div class="w-full flex-1" aria-hidden="true"></div>
-
-    <div class="relative z-10 shrink-0">
-      <SocialsTray />
-    </div>
-  </section>
+      {projects.length === 0 ? (
+        <p class="text-body text-content-muted">Nothing published yet.</p>
+      ) : (
+        <div class="chirpy-content">
+          {projects.map(({ project: p, Content }, i) => {
+            const href = p.data.link ?? p.data.live ?? p.data.repo;
+            return (
+              <>
+                {i > 0 && <hr />}
+                <ShowcaseEntry
+                  id={p.id}
+                  title={p.data.title}
+                  cover={p.data.cover}
+                  coverAlt={p.data.coverAlt}
+                  cta={href ? { href, label: p.data.linkLabel ?? ctaLabel(href) } : undefined}
+                >
+                  <p>{p.data.summary}</p>
+                  {p.data.description && <p>{p.data.description}</p>}
+                  {p.data.description2 && <p>{p.data.description2}</p>}
+                  <Content />
+                </ShowcaseEntry>
+              </>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  </div>
 </BaseLayout>

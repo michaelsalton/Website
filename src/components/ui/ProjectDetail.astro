@@ -1,0 +1,73 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import KeyButton from './KeyButton.astro';
+import ProjectHeading from './ProjectHeading.astro';
+import ProjectImageShowcase from './ProjectImageShowcase.astro';
+
+/**
+ * A project's full write-up, rendered hidden into the homepage's right column. The
+ * page script un-hides it in place of the project grid on "View details" — no route
+ * change, just a hash so the back button and deep links work.
+ */
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+
+const { project } = Astro.props;
+const { title, summary, description, description2, gallery, cover, coverAlt, link } = project.data;
+
+/** Button copy for a project's external link, named after where it goes. */
+function linkLabel(url: string): string {
+  const host = new URL(url).hostname;
+  if (host.includes('github')) return 'View on GitHub';
+  if (host.includes('steam')) return 'View on Steam';
+  return 'Visit project';
+}
+---
+
+<article
+  data-project-detail={project.id}
+  aria-label={title}
+  tabindex="-1"
+  class="flex min-h-0 flex-col gap-6 outline-none lg:overflow-y-auto"
+  hidden
+>
+  <div>
+    <KeyButton data-project-close>Close</KeyButton>
+  </div>
+
+  <div class="flex items-start gap-4">
+    {cover && (
+      <Image
+        src={cover}
+        alt={coverAlt ?? ''}
+        class="size-14 shrink-0 rounded-xl object-cover sm:size-16"
+        widths={[64, 128]}
+        sizes="4rem"
+      />
+    )}
+    <ProjectHeading title={title} summary={summary} align="start" as="h2" />
+  </div>
+
+  {gallery.length > 0 && (
+    <div class="overflow-hidden rounded-xl">
+      <ProjectImageShowcase
+        images={gallery}
+        imageClass="aspect-video object-cover"
+        sizes="(min-width: 64rem) 62vw, 100vw"
+      />
+    </div>
+  )}
+
+  {description && <p class="max-w-prose text-body-sm text-content-muted">{description}</p>}
+  {description2 && <p class="max-w-prose text-body-sm text-content-muted">{description2}</p>}
+
+  {link && (
+    <div>
+      <KeyButton href={link} target="_blank" rel="noopener noreferrer">
+        {linkLabel(link)}
+      </KeyButton>
+    </div>
+  )}
+</article>

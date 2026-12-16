@@ -1,0 +1,64 @@
+---
+import KeyButton from './KeyButton.astro';
+
+/**
+ * A row of tab buttons that switch between panels already on the page. Each tab `id`
+ * pairs with an element the caller renders as `id="panel-{id}"`; the first tab starts
+ * selected, so every other panel should start `hidden`.
+ */
+interface Props {
+  tabs: readonly { id: string; label: string }[];
+  /** Accessible name for the tab row. */
+  label: string;
+}
+
+const { tabs, label } = Astro.props;
+---
+
+<div role="tablist" aria-label={label} class="-ml-3 flex gap-2" data-section-tabs>
+  {tabs.map((tab, i) => (
+    <KeyButton
+      variant="text"
+      role="tab"
+      id={`tab-${tab.id}`}
+      aria-controls={`panel-${tab.id}`}
+      aria-selected={i === 0 ? 'true' : 'false'}
+      tabindex={i === 0 ? 0 : -1}
+      class="rounded-xl aria-selected:bg-surface-raised aria-selected:text-content"
+    >
+      {tab.label}
+    </KeyButton>
+  ))}
+</div>
+
+<script>
+// Standard tabs pattern: click or arrow keys select, only the selected tab is in the
+// Tab order (roving tabindex), and its panel is the only one not hidden.
+for (const list of document.querySelectorAll<HTMLElement>('[data-section-tabs]')) {
+  const tabs = [...list.querySelectorAll<HTMLElement>('[role="tab"]')];
+
+  const select = (tab: HTMLElement) => {
+    for (const t of tabs) {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      const panel = document.getElementById(t.getAttribute('aria-controls') ?? '');
+      if (panel) panel.hidden = !on;
+    }
+  };
+
+  list.addEventListener('click', (e) => {
+    const tab = (e.target as Element).closest<HTMLElement>('[role="tab"]');
+    if (tab) select(tab);
+  });
+
+  list.addEventListener('keydown', (e) => {
+    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step) return;
+    const current = tabs.indexOf(document.activeElement as HTMLElement);
+    const next = tabs[(current + step + tabs.length) % tabs.length];
+    select(next);
+    next.focus();
+  });
+}
+</script>

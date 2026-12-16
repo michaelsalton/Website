@@ -46,9 +46,8 @@ const ogImageUrl = ogImage ? new URL(ogImage, Astro.site) : undefined;
 
 {/* Self-hosted, with metrics-matched fallbacks — see `fonts` in astro.config.mjs.
     No `preload`: it would fire one request per weight/style up front. */}
-<Font cssVariable="--font-inter" />
-<Font cssVariable="--font-oswald" />
-<Font cssVariable="--font-jetbrains-mono" />
+<Font cssVariable="--font-source-sans" />
+<Font cssVariable="--font-lato" />
 
 {/* Tints the browser chrome to match the page ground. Mirrors --color-surface — the
     one place a colour has to be a literal, since chrome can't resolve a var(). */}

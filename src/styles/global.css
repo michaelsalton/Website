@@ -7,8 +7,8 @@
 
   ── Colour architecture: two layers ──────────────────────────────────────────────────
 
-    :root { --aqua-600: … }              PALETTE — plain CSS vars. Deliberately NOT in
-            ↓                            @theme, so no `bg-aqua-600` utility can exist.
+    :root { --blue-600: … }              PALETTE — plain CSS vars. Deliberately NOT in
+            ↓                            @theme, so no `bg-blue-600` utility can exist.
     @theme { --color-accent: … }         SEMANTIC — the only layer markup may touch.
             ↓
     class="bg-accent text-on-accent"     MARKUP — roles only, never a raw hue.
@@ -17,7 +17,8 @@
   enforceable: no utility class names a hue, so the only way to get colour into markup
   is through a role. Add a role here before reaching for a literal.
 
-  One theme, dark only. There is no light palette, no `dark:` variant and no
+  One theme, dark only — the "dark" scheme of the Jekyll Chirpy theme, as bentobaux.github.io
+  runs it (`data-mode="dark"`). There is no light palette, no `dark:` variant and no
   `data-theme` attribute — see `color-scheme` below.
 
   ── Type architecture: the same two layers ───────────────────────────────────────────
@@ -34,53 +35,56 @@
 /*
   ── PALETTE ──────────────────────────────────────────────────────────────────────────
 
-  Miami deco: cream stucco ground, aqua and salmon banding, black linework. The
-  neutrals carry a faint cool cast (hue 190/220) so the aqua reads clean beside them
-  rather than muddy.
+  Chirpy dark: a near-black page, a slightly lifted sidebar, soft greys for text, light
+  grey headings, and a single pale blue for links. Each hex below is Chirpy's own variable
+  value (`_sass/colors/typography-dark.scss`, the variable named inline), except
+  nothing — every tier is Chirpy's. `orange-500` is its content-link hover, 4.48:1 on the
+  page: a hair under AA, accepted because it only ever appears under the pointer.
 
-  Two tiers per hue, and they are not interchangeable. `aqua-200` is the brand colour
-  #71cfd7 exactly — and at 1.73:1 on cream it CANNOT carry text or act as a boundary.
-  It is a fill: body text sits on it at 9.98:1. So the hue also needs a text-safe tier
-  that passes AA as text on cream and carries cream text as a button fill.
+  Contrast on gray-900 (page) / gray-850 (sidebar, cards):
+    gray-200  10.70 / 10.38    gray-300   7.91 / 7.67    blue-300  8.15 / 7.91
+    gray-400   7.14 /  6.93    gray-500   4.72 / 4.58    blue-350  7.70 / 7.47
+    gray-550   3.87 /  3.76    gray-600   3.48 / 3.38    — large text and boundaries only
+    blue-700   3.23 — link hairlines, decorative
 
-  The sRGB gamut does not contain a saturated aqua at text-safe lightness: max chroma
-  at hue 203 is 0.068 at L40 and 0.082 at L48. `aqua-600` is therefore necessarily a
-  deep teal, not a bright aqua — the pastel tier carries the brand identity and the
-  deep tier is the functional interactive tone. DO NOT raise the chroma of aqua-600 or
-  aqua-700: it clips and shifts hue, silently. Same ceiling on salmon in reverse —
-  salmon-200 is capped at ~0.046 chroma at L91.
+  `surface-inverse` flips to the light heading grey so the /styles inverse-button demo
+  still has something to invert onto. Blue on it is under 2:1, which is why `.on-inverse`
+  retargets the focus ring to the dark slate tier (7.52:1).
 */
 :root {
-  --shell-000: oklch(100% 0 0); /* #ffffff */
-  --shell-050: oklch(98.4% 0.006 190); /* #f5fbfb */
-  --shell-100: oklch(96.2% 0.01 190); /* #ebf5f4 */
-  --shell-200: oklch(90.5% 0.014 190); /* #d6e3e2 */
-  --shell-300: oklch(64% 0.02 190); /* #7f908f */
+  --gray-000: oklch(100% 0 0); /* #ffffff — text on overlays */
+  --gray-200: oklch(84.5% 0 0); /* #cccccc — heading-color */
+  --gray-300: oklch(75.7% 0 0); /* #afb0b1 — text-color */
+  --gray-400: oklch(72.8% 0 0); /* #a7a7a7 — label-color */
+  --gray-500: oklch(62% 0 0); /* #868686 — text-muted-color */
+  --gray-550: oklch(57.1% 0.003 229); /* #767879 — checkbox-color */
+  --gray-600: oklch(54.6% 0 0); /* #717070 — site-title-color */
+  --gray-700: oklch(39% 0.002 248); /* #444546 — mask-bg */
+  --gray-750: oklch(29.6% 0 0); /* #2c2d2d — main-border-color */
+  --gray-800: oklch(26.9% 0 0); /* #262626 — sidebar-hover-bg */
+  --gray-850: oklch(23.5% 0 0); /* #1e1e1e — sidebar-bg, card-bg */
+  --gray-900: oklch(22.3% 0.006 286); /* #1b1b1e — main-bg */
+  --gray-950: oklch(19.6% 0 0); /* #151515 — highlight-bg-color (code blocks) */
 
-  --ink-950: oklch(15% 0.02 220); /* #030f13 */
-  --ink-900: oklch(20% 0.025 220); /* #08191e */
-  --ink-800: oklch(24% 0.024 220); /* #122227 */
-  --ink-600: oklch(38% 0.022 220); /* #36454b */
-  --ink-400: oklch(49% 0.018 220); /* #566368 */
-  --ink-200: oklch(62.5% 0.015 220); /* #7e8a8e */
+  --slate-600: oklch(41.5% 0.011 233); /* #464d51 — card-hover-bg */
+  --slate-800: oklch(33.1% 0.02 228); /* #2b383e — tag-hover */
 
-  --aqua-200: oklch(80% 0.09 203); /* #71cfd7 — the brand colour, used exactly */
-  --aqua-600: oklch(48% 0.08 203); /* #076b72 */
-  --aqua-700: oklch(40% 0.066 203); /* #065257 */
+  --blue-300: oklch(76.6% 0.108 260); /* #8ab4f8 — link-color */
+  --blue-350: oklch(74.8% 0.114 251); /* #74b2f3 — toc-highlight */
+  --blue-700: oklch(52.9% 0.073 260); /* #526c96 — link-underline-color */
 
-  --salmon-200: oklch(91% 0.045 28); /* #fed7d1 */
-  --salmon-600: oklch(53% 0.16 30); /* #b63c2e */
+  --orange-500: oklch(62.3% 0.154 39); /* #d2603a — content link hover */
 
   /*
     Focus ring colour, one level of indirection so `.on-inverse` can retarget it for a
-    whole subtree. Salmon on ink is only 2.86:1, so the ink footer band switches to the
-    pastel tier — see the utility below.
+    whole subtree. Blue on the light inverse ground is under 2:1, so that subtree switches
+    to the dark slate tier — see the utility below.
   */
   --focus-ring: var(--color-focus);
 
   /*
-    One theme only. Naming just `light` stops the browser painting form controls,
-    scrollbars and the canvas behind the page in a dark scheme the site does not have.
+    One theme only. Naming just `dark` makes the browser paint form controls, scrollbars
+    and the canvas behind the page in the dark scheme, never a light flash.
   */
   color-scheme: dark;
 }
@@ -102,39 +106,40 @@
   Stepped rather than clamp() on purpose — h1/h2/h3 all *plateau* between tablet and
   desktop, and a clamp() would interpolate straight through the plateau.
 */
-:root {
-  --step-display: 2.75rem; /* 44px */
-  --step-h1: 2rem; /* 32px */
-  --step-h2: 1.75rem; /* 28px */
-  --step-h3: 1.125rem; /* 18px */
-  --step-body: 1rem; /* 16px */
-}
-
 /*
-  The hero name is the longest unbreakable line on the site, so display gets one rung
-  the other roles do not need: at 52px it overflows the 16px gutter on a 320px phone.
-  Every other role already fits at its base size.
+  Chirpy's scale exactly: its heading sizes are fixed rem values that never step (h1 2rem,
+  h2 1.54rem, h3 1.36rem, h4 1.18rem), the page body is 1rem, and only article text
+  (`.content`) moves — 1.08rem, easing to 1.03rem from 1200px. Only `display`, which
+  Chirpy has no equivalent of, still steps.
+
+  `--step-content` has no role: it is consumed only by the `.prose` and `.chirpy-content`
+  rules below, which is where Chirpy uses it.
 */
-@media (min-width: 22rem) {
-  :root {
-    --step-display: 3.25rem; /* 52px */
-  }
+:root {
+  --step-display: 2.25rem; /* 36px */
+  --step-h1: 2rem; /* 32px */
+  --step-h2: 1.54rem; /* 24.6px */
+  --step-h3: 1.36rem; /* 21.8px */
+  --step-h4: 1.18rem; /* 18.9px */
+  --step-body: 1rem; /* 16px */
+  --step-content: 1.08rem; /* 17.3px */
 }
 
 @media (min-width: 48rem) {
   :root {
-    --step-display: 4.5rem; /* 72px */
-    --step-h1: 3.5rem; /* 56px */
-    --step-h2: 2rem; /* 32px */
-    --step-h3: 1.25rem; /* 20px */
-    --step-body: 1.125rem; /* 18px */
+    --step-display: 2.75rem; /* 44px */
   }
 }
 
-/* Only the hero moves again; everything else has already reached its ceiling. */
 @media (min-width: 64rem) {
   :root {
-    --step-display: 5.75rem; /* 92px */
+    --step-display: 3rem; /* 48px */
+  }
+}
+
+@media (min-width: 75rem) {
+  :root {
+    --step-content: 1.03rem; /* 16.5px */
   }
 }
 
@@ -142,27 +147,44 @@
   ── SEMANTIC TOKENS ──────────────────────────────────────────────────────────────────
 
   Roles, not hues. Every one of these is contrast-verified against the surfaces it is
-  actually used on; the ratios are in plans/01_Colors.md.
+  actually used on; the ratios are in the PALETTE comment above.
 
   Status colours (positive/caution/critical) are deliberately absent — no UI needs them
   yet and unused tokens rot. Add them at the same two tiers if a form or toast lands.
 */
 @theme {
   /*
-    Two families. `display` is bound to the heading elements in @layer base rather than
-    to the size tokens — a --text-* token can only carry size, leading, tracking and
-    weight, never a family. Oswald has NO italic: never put `italic` on a heading,
-    the browser would synthesize a mechanical oblique. Body italic is fine, Inter has one.
+    Chirpy's wide breakpoint (1650px). Its sidebar is 260px below this and 300px from
+    here up, with roomier padding inside — the `wide:` variants on Sidebar and BaseLayout.
   */
-  --font-display: var(--font-oswald), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --breakpoint-wide: 103.125rem;
 
-  /* Surfaces. Raised cards are a step lighter than the ground for depth. */
-  --color-surface: var(--ink-900);
-  --color-surface-sunken: var(--ink-950);
-  --color-surface-raised: var(--ink-800);
-  --color-surface-inverse: var(--shell-050);
+  /*
+    Chirpy's two families. `display` (Lato) is bound to the heading elements in @layer
+    base rather than to the size tokens — a --text-* token can only carry size, leading,
+    tracking and weight, never a family. Lato is loaded at 400/700 only and has no
+    italic loaded: never put `italic` on a heading. Body italic is fine — Source Sans 3
+    has a real one. Code uses the system monospace stack, as Chirpy does.
+  */
+  --font-display: var(--font-lato), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-source-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
+    monospace;
+
+  /*
+    Surfaces. Chirpy dark lifts the sidebar and cards one notch off the page (#1e1e1e on
+    #1b1b1e) and sinks code blocks one notch below it (#151515).
+  */
+  --color-surface: var(--gray-900);
+  --color-surface-sunken: var(--gray-850);
+  --color-surface-raised: var(--gray-850);
+  --color-surface-code: var(--gray-950);
+  --color-surface-hover: var(--gray-800);
+  --color-surface-inverse: var(--gray-200);
+  /* Chirpy's post-card hover: card-hover-bg washed over the card at 30%. The alpha is
+     baked in so the overlay can fade on opacity 0 → 1 without compounding a modifier. */
+  --color-card-hover: color-mix(in oklab, var(--slate-600) 30%, transparent);
 
   /*
     Overlays — controls floating over arbitrary imagery, where no page surface is
@@ -170,42 +192,60 @@
     as a `/70` modifier, because a modifier on a token that already has alpha
     *compounds* (0.55 × 0.70 ≈ 0.385) instead of replacing it. Hence a second token.
   */
-  --color-overlay: color-mix(in oklab, var(--ink-900) 55%, transparent);
-  --color-overlay-hover: color-mix(in oklab, var(--ink-900) 75%, transparent);
+  --color-overlay: color-mix(in oklab, var(--gray-950) 55%, transparent);
+  --color-overlay-hover: color-mix(in oklab, var(--gray-950) 75%, transparent);
 
-  /* Brand. Bright aqua is now the primary interactive tone on dark surfaces;
-     deep teal serves as the soft/muted accent. */
-  --color-accent: var(--aqua-200);
-  --color-accent-hover: var(--aqua-600);
-  --color-accent-soft: var(--aqua-700);
-  --color-highlight: var(--salmon-200);
-  --color-highlight-soft: var(--salmon-600);
+  /*
+    Brand. Chirpy is monochrome apart from its link blue. `accent-soft` is the dark slate
+    fill behind the avatar and ::selection (Chirpy's tag-hover): a fill only, body text on
+    it is 5.56:1. `highlight` is Chirpy's TOC blue, for eyebrows; `highlight-soft` is the
+    neutral grey of its scrollbar thumb.
+  */
+  --color-accent: var(--blue-300);
+  --color-accent-hover: var(--orange-500);
+  --color-accent-soft: var(--slate-800);
+  /* The hairline under content links (Chirpy's link-underline-color). Decorative. */
+  --color-accent-line: var(--blue-700);
+  --color-highlight: var(--blue-350);
+  --color-highlight-soft: var(--gray-700);
 
-  /* Content. Light text on dark surfaces. */
-  --color-content: var(--shell-050);
-  --color-content-muted: var(--shell-200);
-  --color-content-subtle: var(--shell-300);
-  /* Large text only on dark ground. */
-  --color-content-faint: var(--ink-400);
-  --color-content-inverse: var(--ink-900);
-  --color-content-inverse-muted: var(--ink-600);
+  /*
+    Content. Chirpy dark sets body text a step dimmer than headings: `content` for copy,
+    `content-strong` for every h1–h6 (bound in @layer base).
+  */
+  --color-content-strong: var(--gray-200);
+  --color-content: var(--gray-300);
+  --color-content-muted: var(--gray-400);
+  --color-content-subtle: var(--gray-500);
+  /* Large text only — 3.48:1 on surface. Chirpy's site-title colour. */
+  --color-content-faint: var(--gray-600);
+  --color-content-inverse: var(--gray-900);
+  --color-content-inverse-muted: var(--gray-700);
 
   /*
     Text on a coloured fill. No `on-accent-soft` / `on-highlight-soft`: text on either
-    pastel is always `content` (13.70:1 and 13.59:1), so a token would just be an alias.
+    fill is always `content`, so a token would just be an alias.
   */
-  --color-on-accent: var(--ink-900);
-  --color-on-overlay: var(--shell-050);
+  --color-on-accent: var(--gray-900);
+  --color-on-overlay: var(--gray-000);
 
   /*
     Lines. `line` is decorative and carries no 3:1 obligation; `line-strong` is for
     boundaries that are themselves the affordance — a secondary button's edge, the
-    scrollbar thumb — and clears 3:1 against the page.
+    scrollbar thumb — and clears 3:1 against the page (3.87:1).
   */
-  --color-line: var(--ink-600);
-  --color-line-strong: var(--ink-400);
+  --color-line: var(--gray-750);
+  --color-line-strong: var(--gray-550);
 
-  --color-focus: var(--salmon-200);
+  --color-focus: var(--blue-300);
+
+  /* Chirpy dark's card shadow: a deep drop plus a hairline ring in place of a border. */
+  --shadow-card:
+    0 6px 18px 0 color-mix(in oklab, var(--gray-950) 72%, transparent),
+    0 0 0 1px color-mix(in oklab, var(--gray-500) 24%, transparent);
+  --shadow-card-hover:
+    0 8px 22px 0 color-mix(in oklab, var(--gray-950) 85%, transparent),
+    0 0 0 1px color-mix(in oklab, var(--gray-500) 36%, transparent);
 
   /*
     ── Type roles ─────────────────────────────────────────────────────────────────────
@@ -228,7 +268,8 @@
   --leading-*: initial;
   --tracking-*: initial;
 
-  /* Trimmed rather than cleared, down to exactly the four faces that are loaded. Asking
+  /* Trimmed rather than cleared, down to the faces that are loaded (900 is reached only
+     through the `title` role, never a `font-black` utility). Asking
      for a weight the browser would have to synthesize is now inexpressible. */
   --font-weight-thin: initial;
   --font-weight-extralight: initial;
@@ -257,47 +298,59 @@
 
   /* The homepage hero alone. Named for its size, not its element, so `text-h1` can stay
      on the thing that is actually an <h1> on every other page. */
-  --text-display: var(--step-display); /* 44 → 52 → 72 → 92 */
-  --text-display--line-height: 1;
-  --text-display--letter-spacing: -0.06em;
+  --text-display: var(--step-display); /* 36 → 44 → 48 */
+  --text-display--line-height: 1.1;
+  --text-display--letter-spacing: -0.01em;
   --text-display--font-weight: 700;
 
-  --text-h1: var(--step-h1); /* 32 → 56 — page and article titles */
-  --text-h1--line-height: 1.05;
-  --text-h1--letter-spacing: -0.06em;
-  --text-h1--font-weight: 700;
+  /* Chirpy's sidebar site title: Source Sans at 900, the one black-weight face. */
+  --text-title: 1.75rem; /* 28px — constant */
+  --text-title--line-height: 1.2;
+  --text-title--letter-spacing: 0.25px;
+  --text-title--font-weight: 900;
 
-  --text-h2: var(--step-h2); /* 28 → 32 */
-  --text-h2--line-height: 1.15;
-  --text-h2--letter-spacing: -0.045em;
-  --text-h2--font-weight: 600;
+  --text-h1: var(--step-h1); /* 32 — page and article titles */
+  --text-h1--line-height: 1.2;
+  --text-h1--letter-spacing: 0;
+  --text-h1--font-weight: 400;
 
-  --text-h3: var(--step-h3); /* 18 → 20 */
+  --text-h2: var(--step-h2); /* 24.6 */
+  --text-h2--line-height: 1.2;
+  --text-h2--letter-spacing: 0;
+  --text-h2--font-weight: 400;
+
+  --text-h3: var(--step-h3); /* 21.8 */
   --text-h3--line-height: 1.2;
-  --text-h3--letter-spacing: -0.03em;
-  --text-h3--font-weight: 600;
+  --text-h3--letter-spacing: 0;
+  --text-h3--font-weight: 400;
 
-  /* The default. `body` is set to this in @layer base, so 18px is the site's body size
-     and most paragraphs need no class at all. */
-  --text-body: var(--step-body); /* 16 → 18 */
-  --text-body--line-height: 1.6;
-  --text-body--letter-spacing: -0.02em;
+  /* Related-post card titles ("Further Reading"), Chirpy's h4. */
+  --text-h4: var(--step-h4); /* 18.9 */
+  --text-h4--line-height: 1.2;
+  --text-h4--letter-spacing: 0;
+  --text-h4--font-weight: 400;
+
+  /* The default. `body` is set to this in @layer base, so 16px is the site's body size
+     (Chirpy's) and most paragraphs need no class at all. */
+  --text-body: var(--step-body); /* 16 */
+  --text-body--line-height: 1.75;
+  --text-body--letter-spacing: 0;
   --text-body--font-weight: 400;
 
-  --text-body-sm: 1rem; /* 16px — constant */
-  --text-body-sm--line-height: 1.65;
-  --text-body-sm--letter-spacing: -0.02em;
+  --text-body-sm: 0.9375rem; /* 15px — constant */
+  --text-body-sm--line-height: 1.6;
+  --text-body-sm--letter-spacing: 0;
   --text-body-sm--font-weight: 400;
 
   --text-caption: 0.875rem; /* 14px — constant */
   --text-caption--line-height: 1.5;
-  --text-caption--letter-spacing: -0.01em;
+  --text-caption--letter-spacing: 0;
   --text-caption--font-weight: 400;
 
-  /* The ALL-CAPS role, and the only token with positive tracking. */
-  --text-label: 0.8125rem; /* 13px — constant */
+  /* The ALL-CAPS role (the sidebar nav), and the only token with positive tracking. */
+  --text-label: 0.875rem; /* 14px — constant */
   --text-label--line-height: 1.2;
-  --text-label--letter-spacing: 0.01em;
+  --text-label--letter-spacing: 0.07em;
   --text-label--font-weight: 600;
 
   --text-micro: 0.75rem; /* 12px — constant */
@@ -319,22 +372,6 @@
   --container-prose: 58ch;
 }
 
-/*
-  ── CUSTOM CURSOR ──────────────────────────────────────────────────────────────
-  Half-Life crowbar replacing the native pointer on fine-pointer (mouse) devices.
-  Touch-only devices keep the native cursor. The hotspot is at (5, 3) — near the
-  tip of the hook. `auto` fallback ensures usability if the image fails to load.
-*/
-@media (pointer: fine) {
-  *,
-  *::before,
-  *::after {
-    cursor:
-      url("/cursors/crowbar-32.png") 0 10,
-      auto !important;
-  }
-}
-
 @layer base {
   html {
     /* Lenis handles smooth scrolling in JS; CSS smooth-scroll removed to avoid
@@ -342,6 +379,10 @@
        active, so the browser's instant scroll takes over naturally. */
     scrollbar-color: transparent transparent;
     scrollbar-width: thin;
+    /* The scrollbar is classic (12px, takes layout width), not overlay. Without a
+       reserved gutter the content column shifts sideways whenever it appears —
+       between short and long pages, and mid-load as a page grows past the fold. */
+    scrollbar-gutter: stable;
   }
 
   /* Firefox: show thumb while scrolling. `thin` already removes arrows. */
@@ -386,7 +427,7 @@
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: var(--color-highlight);
+    background: var(--color-line-strong);
     border: 3px solid transparent;
     background-clip: content-box;
   }
@@ -397,8 +438,8 @@
     color: var(--color-content);
     font-family: var(--font-sans);
     font-size: var(--text-body);
-    line-height: 1.6;
-    letter-spacing: -0.02em;
+    line-height: 1.75;
+    letter-spacing: 0;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -415,14 +456,15 @@
   */
   :is(h1, h2, h3, h4, h5, h6) {
     font-family: var(--font-display);
+    color: var(--color-content-strong);
   }
 
   /*
     Visible only for keyboard users, and never suppressed without a replacement.
 
-    `outline-offset` is doing real work: salmon on the deep teal is 1.10:1, but the offset
-    exposes the page ground between ring and element, so the ring reads against cream
-    (5.47:1) regardless of what it happens to surround.
+    `outline-offset` is doing real work: a blue ring on a blue button is invisible, but
+    the offset exposes the page ground between ring and element, so the ring reads
+    against white (7.06:1) regardless of what it happens to surround.
   */
   :focus-visible {
     outline: 2px solid var(--focus-ring);
@@ -431,7 +473,7 @@
   }
 
   ::selection {
-    background-color: var(--color-highlight-soft);
+    background-color: var(--color-accent-soft);
     color: var(--color-content);
   }
 
@@ -460,30 +502,6 @@
   }
 }
 
-/*
-  Page-load curtain — a dark panel that covers the viewport and lifts up to
-  reveal the site. Fires on every page load via a CSS animation keyed to the
-  element's existence. Placed after </main> in BaseLayout so it paints above
-  all content without needing z-index games with the header.
-*/
-.page-curtain {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  background-color: var(--color-surface-inverse);
-  animation: curtain-lift 1s var(--ease-out-soft) 0.2s both;
-  pointer-events: none;
-}
-
-@keyframes curtain-lift {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-100%);
-  }
-}
-
 @layer utilities {
   /* Screen-reader-only, but focusable — used by the skip link in BaseLayout. */
   .sr-only-focusable:not(:focus):not(:focus-within) {
@@ -496,33 +514,12 @@
   }
 
   /*
-    Mark a subtree as sitting on `surface-inverse`. The default salmon focus ring is
-    2.86:1 on the ink band — a keyboard user tabbing into the footer would see almost
-    nothing — so the ring switches to the pastel tier (12.33:1) for everything inside.
+    Mark a subtree as sitting on `surface-inverse`. The default blue focus ring is
+    under 2:1 on the light inverse ground — a keyboard user would see almost nothing — so the ring
+    switches to the dark slate tier (7.52:1) for everything inside.
   */
   .on-inverse {
-    --focus-ring: var(--color-highlight);
-  }
-
-  /* Animated underline for the `underline` button variant. Lives here (not in a
-     scoped <style> block) because Tailwind's pruner can't see .astro scoped styles. */
-  .btn-underline {
-    position: relative;
-  }
-
-  .btn-underline::after {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    bottom: 0;
-    height: 2px;
-    background-color: var(--color-content);
-    transform-origin: left;
-    transition: transform var(--duration-fast) var(--ease-out-soft);
-  }
-
-  .btn-underline:hover::after {
-    transform: scaleX(0);
+    --focus-ring: var(--color-accent-soft);
   }
 
   /*
@@ -561,8 +558,8 @@
     border: none;
     background-color: var(--color-surface);
     box-shadow:
-      0 4px 12px color-mix(in oklab, var(--ink-900) 15%, transparent),
-      0 16px 48px color-mix(in oklab, var(--ink-900) 20%, transparent);
+      0 4px 12px color-mix(in oklab, var(--gray-950) 8%, transparent),
+      0 16px 48px color-mix(in oklab, var(--gray-950) 12%, transparent);
     transition:
       transform 0.3s var(--ease-out-soft),
       box-shadow 0.3s var(--ease-out-soft);
@@ -571,8 +568,8 @@
   .hero-card:hover {
     transform: translateY(-4px) scale(1.05);
     box-shadow:
-      0 8px 20px color-mix(in oklab, var(--ink-900) 20%, transparent),
-      0 24px 60px color-mix(in oklab, var(--ink-900) 25%, transparent);
+      0 8px 20px color-mix(in oklab, var(--gray-950) 12%, transparent),
+      0 24px 60px color-mix(in oklab, var(--gray-950) 16%, transparent);
   }
 
   @media (min-width: 48rem) {
@@ -595,27 +592,291 @@
   registers its own defaults in a cascade layer, and unlayered rules outrank all layers.
 */
 .prose {
-  --tw-prose-body: var(--color-content-muted);
-  --tw-prose-headings: var(--color-content);
+  --tw-prose-body: var(--color-content);
+  --tw-prose-headings: var(--color-content-strong);
   --tw-prose-lead: var(--color-content-muted);
   --tw-prose-links: var(--color-accent);
   --tw-prose-bold: var(--color-content);
   --tw-prose-counters: var(--color-content-subtle);
   --tw-prose-bullets: var(--color-line-strong);
   --tw-prose-hr: var(--color-line);
-  --tw-prose-quotes: var(--color-content);
-  --tw-prose-quote-borders: var(--color-accent);
+  --tw-prose-quotes: var(--color-content-subtle);
+  --tw-prose-quote-borders: var(--color-line);
   --tw-prose-captions: var(--color-content-subtle);
   --tw-prose-code: var(--color-content);
-  --tw-prose-pre-code: var(--color-content-inverse);
-  --tw-prose-pre-bg: var(--color-surface-inverse);
+  --tw-prose-pre-code: var(--color-content);
+  --tw-prose-pre-bg: var(--color-surface-code);
   --tw-prose-th-borders: var(--color-line);
   --tw-prose-td-borders: var(--color-line);
 
   max-width: var(--container-prose);
-  font-size: var(--step-body);
+  font-size: var(--step-content);
+  line-height: 1.75;
+  letter-spacing: 0;
+}
+
+/*
+  Chirpy content fills its column rather than holding a reading measure. A `max-w-none`
+  utility cannot do this: it lives in a cascade layer, and the unlayered `.prose` rule
+  above outranks every layer — so the override has to be unlayered too.
+*/
+.prose.prose-fill {
+  max-width: none;
+}
+
+/*
+  Chirpy's content links: blue, no underline, but a pale hairline under them that darkens
+  to the link colour on hover. `strong` inside a link stays the link colour rather than
+  taking the plugin's bold colour.
+*/
+.prose a {
+  text-decoration: none;
+  border-bottom: 1px solid var(--color-accent-line);
+  transition: border-color var(--duration-fast);
+}
+
+.prose a:hover {
+  border-bottom-color: currentColor;
+}
+
+.prose a strong {
+  color: inherit;
+}
+
+/*
+  Chirpy's `main .content` rules, for the tab pages that write every entry out in full
+  (/research and the projects index, via ShowcaseEntry). Not `.prose`: the typography
+  plugin's em-based rhythm is a different system, and these pages should match Chirpy's
+  rem margins rule for rule. Sizes come from the ramp, which holds Chirpy's exact values.
+*/
+.chirpy-content {
+  overflow-wrap: break-word;
+  color: var(--color-content);
+  font-size: var(--step-content);
+  line-height: 1.75;
+}
+
+.chirpy-content > :first-child {
+  margin-top: 0;
+}
+
+.chirpy-content p {
+  margin: 0 0 1rem;
+}
+
+.chirpy-content :is(h2, h3, h4) {
+  line-height: 1.2;
+  letter-spacing: 0;
+  font-weight: 400;
+  scroll-margin-top: 5rem;
+}
+
+.chirpy-content h2 {
+  margin: 2.5rem 0 1.25rem;
+  font-size: var(--step-h2);
+}
+
+.chirpy-content :is(h3, h4) {
+  margin: 2rem 0 1rem;
+}
+
+.chirpy-content h3 {
+  font-size: var(--step-h3);
+}
+
+.chirpy-content h4 {
+  font-size: var(--step-h4);
+}
+
+.chirpy-content :is(strong, b) {
+  font-weight: 700;
+}
+
+.chirpy-content a:not(.heading-anchor) {
+  color: var(--color-accent);
+  border-bottom: 1px solid var(--color-accent-line);
+  transition:
+    color var(--duration-fast),
+    border-color var(--duration-fast);
+}
+
+/* Chirpy turns content links orange on hover, hairline included. */
+.chirpy-content a:not(.heading-anchor):hover {
+  color: var(--color-accent-hover);
+  border-bottom-color: currentColor;
+}
+
+.chirpy-content :is(ul, ol) {
+  margin: 0 0 1rem;
+  padding-inline-start: 1.75rem;
+}
+
+.chirpy-content ul {
+  list-style: disc;
+}
+
+.chirpy-content ol {
+  list-style: decimal;
+}
+
+.chirpy-content li {
+  margin: 0.25rem 0;
+  padding-left: 0.25rem;
+}
+
+.chirpy-content ::marker {
+  color: var(--color-content-subtle);
+}
+
+.chirpy-content hr {
+  margin: 1rem 0;
+  border: 0;
+  border-top: 1px solid var(--color-line);
+}
+
+/* Chirpy's `article img { border-radius: 20px }`, inside its `.popup` link's .5rem margin. */
+.chirpy-content .showcase-cover {
+  margin: 0.5rem 0;
+}
+
+.chirpy-content img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 20px;
+}
+
+/*
+  Chirpy's image caption: an italic line written directly under a markdown image
+  (`![alt](./images/x.avif)` then `_caption_` on the next line) lands in the same <p>
+  as the <img>, so `img + em` targets it without a plugin.
+*/
+.chirpy-content img + em {
+  display: block;
+  margin-top: 0.5rem;
+  text-align: center;
+  font-style: normal;
+  font-size: 0.8em;
+  color: var(--color-content-muted);
+}
+
+/* Inline code: Chirpy's faint wash, 6px radius, .85rem. */
+.chirpy-content code {
+  border-radius: 6px;
+  background-color: var(--color-surface-hover);
+  padding: 3px 5px;
+  font-size: 0.85rem;
+  overflow-wrap: break-word;
+}
+
+/* KaTeX display math (src/lib/katex-math.mjs): a long equation scrolls sideways on a
+   narrow screen instead of overflowing the column. KaTeX colours with currentColor, so
+   it inherits `content` with no override. */
+.chirpy-content .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+}
+
+.chirpy-content blockquote {
+  margin: 0.5rem 0 1rem;
+  border-left: 0.125rem solid var(--color-highlight-soft);
+  padding-left: 1rem;
+  color: var(--color-content-subtle);
+}
+
+.chirpy-content blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+/*
+  Chirpy's code block: a #151515 panel with 10px corners and a hairline ring, under a
+  2.25rem header bar of three muted dots and the language name. The header is drawn as
+  a ::before on the Shiki <pre> from its `data-language` attribute, so it needs no extra
+  markup and no script. The copy button Chirpy puts on the right of the bar needs JS
+  and is left out (content pages ship no extra scripts).
+*/
+.chirpy-content pre {
+  margin: 0.5rem 0 1.2em;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px var(--color-line);
+  padding: 0 1rem 0.75rem;
+  font-size: 0.85rem;
   line-height: 1.6;
-  letter-spacing: -0.02em;
+}
+
+.chirpy-content pre::before {
+  content: attr(data-language);
+  display: block;
+  height: 2.25rem;
+  margin: 0 -1rem 0.25rem;
+  padding-left: 4.75rem;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 2.25rem;
+  text-transform: capitalize;
+  color: var(--color-content-faint);
+  background:
+    radial-gradient(circle closest-side, var(--color-line) 96%, transparent) 1rem 50% / 0.75rem
+    0.75rem no-repeat,
+    radial-gradient(circle closest-side, var(--color-line) 96%, transparent) 2.25rem 50% / 0.75rem
+    0.75rem no-repeat,
+    radial-gradient(circle closest-side, var(--color-line) 96%, transparent) 3.5rem 50% / 0.75rem
+    0.75rem no-repeat;
+}
+
+.chirpy-content pre code {
+  border-radius: 0;
+  background: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+.chirpy-content table {
+  display: block;
+  overflow-x: auto;
+  margin-bottom: 1.5rem;
+  border-spacing: 0;
+}
+
+.chirpy-content :is(th, td) {
+  padding: 0.4rem 1rem;
+  font-size: 95%;
+  white-space: nowrap;
+}
+
+/*
+  Chirpy's heading anchor: a muted `#` at 80% size beside the title, hidden until the
+  heading is hovered on devices that can hover, always shown on touch. Focus reveals it
+  too, so keyboard users can find it.
+*/
+.heading-anchor {
+  margin-left: 0.5rem;
+  color: var(--color-content-subtle);
+  font-size: 80%;
+  border-bottom: 0;
+}
+
+/* The glyph is CSS so the anchor carries no text: Astro builds TOC labels from it. */
+.heading-anchor::before {
+  content: "#";
+}
+
+@media (hover: hover) {
+  .heading-anchor {
+    opacity: 0;
+    transition: opacity 0.25s ease-in;
+  }
+
+  :is(h2, h3, h4, h5):hover .heading-anchor,
+  .heading-anchor:focus-visible {
+    opacity: 1;
+  }
+}
+
+.prose hr {
+  margin-block: 1.75em;
 }
 
 /*
@@ -630,37 +891,37 @@
 */
 .prose h1 {
   font-size: var(--step-h1);
-  line-height: 1.05;
-  letter-spacing: -0.06em;
-  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0;
+  font-weight: 400;
 }
 
 .prose h2 {
   font-size: var(--step-h2);
-  line-height: 1.15;
-  letter-spacing: -0.045em;
-  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0;
+  font-weight: 400;
 }
 
 .prose h3 {
   font-size: var(--step-h3);
   line-height: 1.2;
-  letter-spacing: -0.03em;
-  font-weight: 600;
+  letter-spacing: 0;
+  font-weight: 400;
 }
 
 .prose h4 {
-  font-size: var(--step-body);
-  line-height: 1.3;
-  letter-spacing: -0.02em;
-  font-weight: 600;
+  font-size: var(--step-h4);
+  line-height: 1.2;
+  letter-spacing: 0;
+  font-weight: 400;
 }
 
 /*
   `**bold**` inside a markdown heading. The plugin asks for 900 in an h1 and 800 in an h2 —
   neither family loads either, so both synthesize. Inheriting the heading's own weight is
   also the right answer typographically: emphasis inside an already-bold heading says
-  nothing. (Body `strong` is left alone; the plugin's 600 is a real Inter face.)
+  nothing. (Body `strong` is left alone; the plugin's 600 is a real Source Sans 3 face.)
 */
 .prose :is(h1, h2, h3, h4) strong {
   font-weight: inherit;
@@ -672,18 +933,18 @@
 }
 
 /*
-  Inline code as an aqua wash. The typography plugin wraps inline <code> in literal
+  Inline code as a faint grey wash, as in Chirpy. The typography plugin wraps inline <code> in literal
   backtick characters via ::before/::after, which read as stray punctuation once there
   is a background behind them — so they are removed. `pre code` already has its
   backticks cleared upstream and is excluded here, since a code panel styles its own
   spans.
 
-  Weight 400, not 500: JetBrains Mono is loaded at 400 only, so anything heavier renders
-  as a synthesized fake bold. The aqua wash already marks inline code well enough.
+  Weight 400, not the plugin's 600: the wash already marks inline code, and Chirpy keeps
+  it at body weight.
 */
 .prose :where(code):not(:where(pre *, .not-prose, .not-prose *)) {
   border-radius: 0.3rem;
-  background-color: var(--color-accent-soft);
+  background-color: var(--color-surface-sunken);
   padding: 0.15em 0.4em;
   color: var(--color-content);
   font-weight: 400;
@@ -695,7 +956,7 @@
 }
 
 /*
-  Code panels re-grounded in the site's own ink.
+  Code panels re-grounded in the code-block grey.
 
   With a single Shiki theme (see `markdown.shikiConfig` in astro.config.mjs) Shiki
   writes literal hex as an inline style, so !important is the only way to reach it.
@@ -703,7 +964,7 @@
   token spans would wipe every syntax colour on the page.
 */
 .astro-code {
-  background-color: var(--color-surface-inverse) !important;
+  background-color: var(--color-surface-code) !important;
 }
 
 /*

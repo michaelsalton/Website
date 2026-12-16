@@ -1,9 +1,13 @@
 // @ts-check
+import { satteri } from '@astrojs/markdown-satteri';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import vercel from '@astrojs/vercel';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, fontProviders } from 'astro/config';
+import { headingAnchors } from './src/lib/heading-anchors.mjs';
+import { katexMath } from './src/lib/katex-math.mjs';
+import { keepImageFormat } from './src/lib/keep-image-format.mjs';
 
 // https://astro.build/config
 export default defineConfig({
@@ -24,50 +28,51 @@ export default defineConfig({
   // Self-hosted, subset, and metrics-matched automatically: no layout shift, no
   // third-party request to fonts.googleapis.com.
   //
+  // The Jekyll Chirpy pairing: Source Sans (body) and Lato (headings). Code uses the
+  // system monospace stack, as Chirpy does, so no third family is loaded.
+  //
   // Deliberately no `preload`. Each entry below expands to one file per weight/style
-  // combination — nine files in total (Inter 3x2, Space Grotesk 2, JetBrains Mono 1) —
-  // so preloading would fire nine font requests during first paint. Browsers fetch only
-  // the faces text actually uses, and Astro's generated fallback metrics hold the layout
-  // steady until they arrive, so on-demand wins here.
+  // combination, so preloading would fire every font request during first paint.
+  // Browsers fetch only the faces text actually uses, and Astro's generated fallback
+  // metrics hold the layout steady until they arrive, so on-demand wins here.
   fonts: [
     {
-      // Body face. 500 is loaded because `font-medium` is genuinely used; 700 is not,
-      // because after the typography pass every bold thing is a heading and headings are
-      // Space Grotesk. Asking for an unloaded weight means synthesized fake bold.
+      // Body face. Source Sans 3 is the current release of Chirpy's "Source Sans Pro".
+      // 500 for `font-medium` (buttons), 600 for the sidebar nav and panel headings, 900
+      // for the sidebar site title (the `title` role), as Chirpy sets it.
       provider: fontProviders.fontsource(),
-      name: 'Inter',
-      cssVariable: '--font-inter',
-      weights: [400, 500, 600],
+      name: 'Source Sans 3',
+      cssVariable: '--font-source-sans',
+      weights: [400, 500, 600, 700, 900],
       styles: ['normal', 'italic'],
       subsets: ['latin'],
       fallbacks: ['ui-sans-serif', 'system-ui', 'sans-serif'],
     },
     {
-      // Display face, bound to h1–h6 in global.css. Oswald is a condensed grotesque
-      // with no italic. Only the two weights the ladder asks for (h2/h3 600,
-      // h1/display 700).
+      // Heading face, bound to h1–h6 in global.css. Chirpy sets headings at 400; 700 is
+      // for the display role and the sidebar site title.
       provider: fontProviders.fontsource(),
-      name: 'Oswald',
-      cssVariable: '--font-oswald',
-      weights: [600, 700],
+      name: 'Lato',
+      cssVariable: '--font-lato',
+      weights: [400, 700],
       styles: ['normal'],
       subsets: ['latin'],
       fallbacks: ['ui-sans-serif', 'system-ui', 'sans-serif'],
     },
-    {
-      provider: fontProviders.fontsource(),
-      name: 'JetBrains Mono',
-      cssVariable: '--font-jetbrains-mono',
-      weights: [400],
-      styles: ['normal'],
-      subsets: ['latin'],
-      fallbacks: ['ui-monospace', 'monospace'],
-    },
   ],
 
   markdown: {
-    // One Shiki theme, because the site has one theme. `poimandres` is teal/aqua/pink,
-    // which sits on-palette, and is bundled with the Shiki that Astro ships.
+    // Sätteri is Astro 7's default processor; it is named here only to add Chirpy's
+    // `#` anchors to every h2–h5 (see src/lib/heading-anchors.mjs), and to turn on
+    // `$…$` / `$$…$$` math, typeset by KaTeX at build time (src/lib/katex-math.mjs).
+    processor: satteri({
+      features: { math: true },
+      mdastPlugins: [katexMath],
+      hastPlugins: [headingAnchors, keepImageFormat],
+    }),
+
+    // One Shiki theme, because the site has one theme. `github-dark` is the nearest
+    // bundled match for Chirpy's dark code highlighting and is bundled with the Shiki that Astro ships.
     //
     // TRAP: `themes` beats `theme` whenever it is non-empty — see the
     // `Object.values(themes).length ? { themes } : { theme }` line in
@@ -79,7 +84,7 @@ export default defineConfig({
     // variables, so the panel background is re-grounded via `.astro-code` in
     // src/styles/global.css.
     shikiConfig: {
-      theme: 'poimandres',
+      theme: 'github-dark',
       wrap: true,
     },
   },

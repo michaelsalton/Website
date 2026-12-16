@@ -1,0 +1,16 @@
+---
+/**
+ * Thin sticky bar above the content column, naming the section the visitor is in.
+ */
+interface Props {
+  section: string;
+}
+
+const { section } = Astro.props;
+---
+
+<div
+  class="sticky top-0 z-30 flex h-12 shrink-0 items-center border-b border-line bg-surface/85 px-4 backdrop-blur sm:px-6 lg:px-10"
+>
+  <p class="text-body-sm text-content-muted">{section}</p>
+</div>

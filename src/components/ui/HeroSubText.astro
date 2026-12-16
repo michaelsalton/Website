@@ -1,16 +1,27 @@
 ---
 import HeroProjectList from './HeroProjectList.astro';
+
+interface Props {
+  align?: 'center' | 'start';
+  /** Hide the project list when the projects are already shown elsewhere on the page. */
+  showProjects?: boolean;
+}
+
+const { align = 'center', showProjects = true } = Astro.props;
+const items = align === 'center' ? 'items-center text-center' : 'items-start text-left';
 ---
 
-<div class="flex flex-col items-center gap-10 text-center text-body text-content-subtle sm:gap-14">
-  <div class="hero-pop-in flex flex-col items-center gap-2" style="--pop-idx: 2;">
+<div class:list={['flex flex-col gap-10 text-body text-content-subtle sm:gap-14', items]}>
+  <div class:list={['flex flex-col gap-2', items]}>
     <p>I'm a software developer interested in</p>
     <p>computer graphics,</p>
     <p>real-time rendering,</p>
     <p>and gpu systems.</p>
   </div>
 
-  <div class="hero-pop-in" style="--pop-idx: 3;">
-    <HeroProjectList />
-  </div>
+  {showProjects && (
+    <div>
+      <HeroProjectList />
+    </div>
+  )}
 </div>

@@ -1,0 +1,14 @@
+---
+import type { GetStaticPaths } from 'astro';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { getArticles } from '../../lib/content';
+
+export const getStaticPaths = (async () => {
+  const entries = await getArticles('research');
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}) satisfies GetStaticPaths;
+
+const { entry } = Astro.props;
+---
+
+<ArticleLayout entry={entry} section="Research" base="/research" />

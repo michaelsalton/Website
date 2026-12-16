@@ -1,32 +1,55 @@
 ---
-import { SITE } from '../consts';
-import PageLayout from '../layouts/PageLayout.astro';
+/**
+ * Modelled on a Chirpy "About" tab: the page title, a few short paragraphs with bold
+ * inline links, a rule, then a contact line. The right-hand panel is the same one the
+ * homepage uses.
+ */
+import { SITE, SOCIALS } from '../consts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const social = (label: string) => SOCIALS.find((s) => s.label === label)?.href ?? '/';
 ---
 
-<PageLayout
-  title="About"
-  description="Background, focus, and how I work."
-  lede="Graphics programming, rendering, and the web."
->
-  {/* TODO: real biography. Keep it short and specific — what you build, what you're
-      good at, what you want to be asked about. */}
-  <div class="prose prose-lg">
-    <p>
-      I work on real-time graphics and the tooling around it — renderers, shaders, and the
-      interfaces that make them usable.
-    </p>
+<BaseLayout title="About" description="Background, focus, and how to get in touch." section="About">
+  <div
+    class="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10 xl:grid xl:grid-cols-[minmax(0,1fr)_15rem] xl:gap-10"
+  >
+    <article aria-labelledby="about-heading">
+      <h1 id="about-heading" class="text-h1 text-content-strong">About</h1>
 
-    <h2>Focus</h2>
-    <ul>
-      <li>Real-time rendering and shader work (OpenGL, WebGL, GLSL)</li>
-      <li>Offline rendering and ray tracing</li>
-      <li>Performance-minded front-end engineering</li>
-    </ul>
+      {/* TODO: review the copy — it's drafted from the existing bio and project list. */}
+      <div class="prose prose-fill mt-6">
+        <p>
+          I am a software developer specialising in computer graphics. This site documents my work
+          in real-time rendering, shader development, and GPU systems, along with write-ups of the
+          ideas behind them.
+        </p>
 
-    <h2>Elsewhere</h2>
-    <p>
-      Code on <a href="https://github.com/michaelsalton">GitHub</a>, or
-      <a href={`mailto:${SITE.email}`}>send me a message</a>.
-    </p>
+        <p>
+          I like building things end to end: the renderer, the tools around it, and the interface
+          that makes it usable. My focus here is to show how each piece works, not just what it
+          looks like.
+        </p>
+
+        <p>
+          You can find my <strong>renderers, games, and past projects</strong> on the{' '}
+          <a href="/"><strong>Projects</strong></a>{' '}
+          page, and the{' '}
+          <strong>source code behind them</strong>{' '}
+          on{' '}
+          <a href={social('GitHub')}><strong>GitHub</strong></a>.
+        </p>
+
+        <hr>
+
+        <p>
+          I'm always open to talking about rendering, graphics engineering, and tooling. For
+          collaboration or enquiries, feel free to reach out on{' '}
+          <a href={social('LinkedIn')}>LinkedIn</a>{' '}
+          or by email at{' '}
+          <strong>{SITE.email}</strong>.
+        </p>
+      </div>
+    </article>
   </div>
-</PageLayout>
+</BaseLayout>

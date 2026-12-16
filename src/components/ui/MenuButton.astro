@@ -1,0 +1,97 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { getProjects } from '../../lib/content';
+
+type Props = HTMLAttributes<'div'>;
+
+const { class: className, ...rest } = Astro.props;
+const projects = await getProjects();
+---
+
+<div class:list={['menu-wrapper relative', className]} {...rest}>
+  <button
+    type="button"
+    class="menu-toggle inline-flex items-center gap-2 text-label text-content uppercase hover:text-accent transition-colors duration-(--duration-fast)"
+    aria-expanded="false"
+    aria-haspopup="true"
+  >
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+    Menu
+  </button>
+
+  <nav
+    class="menu-dropdown absolute left-0 top-full mt-2 min-w-48 rounded-lg bg-surface-raised border border-line shadow-lg opacity-0 invisible translate-y-1 transition-[opacity,visibility,transform] duration-(--duration-fast) ease-(--ease-out-soft)"
+    aria-label="Site navigation"
+  >
+    <ul class="flex flex-col py-2">
+      <li>
+        <a
+          href="/"
+          class="block px-4 py-2 text-caption text-content hover:text-accent hover:bg-surface transition-colors duration-(--duration-fast)"
+        >
+          Home
+        </a>
+      </li>
+      <li role="separator" class="my-1 border-t border-line"></li>
+      {projects.map((p) => (
+        <li>
+          <a href={`/${p.id}`} class="block px-4 py-2 text-caption text-content hover:text-accent hover:bg-surface transition-colors duration-(--duration-fast)">
+            {p.data.title}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</div>
+
+<script>
+function initMenu() {
+  const wrapper = document.querySelector('.menu-wrapper');
+  const toggle = wrapper?.querySelector('.menu-toggle');
+  const dropdown = wrapper?.querySelector('.menu-dropdown');
+  if (!toggle || !dropdown) return;
+
+  function open() {
+    toggle!.setAttribute('aria-expanded', 'true');
+    dropdown!.classList.remove('opacity-0', 'invisible', 'translate-y-1');
+    dropdown!.classList.add('opacity-100', 'visible', 'translate-y-0');
+  }
+
+  function close() {
+    toggle!.setAttribute('aria-expanded', 'false');
+    dropdown!.classList.add('opacity-0', 'invisible', 'translate-y-1');
+    dropdown!.classList.remove('opacity-100', 'visible', 'translate-y-0');
+  }
+
+  toggle.addEventListener('click', () => {
+    const expanded = toggle.getAttribute('aria-expanded') === 'true';
+    expanded ? close() : open();
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!wrapper?.contains(e.target as Node)) close();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') close();
+  });
+}
+
+initMenu();
+document.addEventListener('astro:after-swap', initMenu);
+</script>

@@ -55,7 +55,7 @@ literal hex as **inline styles**, which is why `.astro-code` in `global.css` nee
 ```
 src/
   consts.ts              site metadata, nav, socials — SINGLE source of truth
-  content.config.ts      collection schemas (projects, posts, demos)
+  content.config.ts      collection schemas (projects, devlog, research)
   content/               the markdown itself
   lib/                   content.ts (queries + draft filter), format.ts (dates, slugs)
   layouts/               BaseLayout → PageLayout / ArticleLayout
@@ -77,50 +77,54 @@ src/
   `src/consts.ts`.
 - **Content, not markup.** New projects/posts/demos are markdown files in
   `src/content/`, never new hardcoded pages.
+- **Article URLs come from frontmatter `slug:`**, required on devlog and research
+  entries. The glob loader uses it as the entry id, so folders and filenames are free
+  to reorganise without changing a URL. Link to posts by slug (`/devlog/<slug>`).
 - **Zod comes from `astro/zod`**, not the `zod` package. Astro bundles Zod 4, and mixing
   the two produces confusing validation errors. Use `z.url()`, not the deprecated
   `z.string().url()`.
 - **Always filter drafts** via `isPublished` from `src/lib/content.ts`, or use the
-  `getPosts`/`getProjects`/`getDemos` helpers that already do. Hand-rolling a
+  `getProjects`/`getArticles` helpers that already do. Hand-rolling a
   `getCollection` call is how unfinished work gets published.
 - **Images:** `src/assets/` + `<Image>` for anything optimizable; `public/` only for
   files needing a stable URL. The `projects` schema *rejects* a `cover` without
   `coverAlt` — that check is deliberate, don't loosen it.
-- **Colours: one bright theme, two layers, zero literals.** `src/styles/global.css`
-  holds a **palette** of plain CSS vars (`--aqua-600`) and a `@theme` block of
-  **semantic tokens** (`--color-accent`) that point at them. Markup may only ever touch
-  the semantic layer — `bg-surface`, `text-content`, `border-line`, `text-on-accent`.
+- **Colours: one dark theme (Jekyll Chirpy's), two layers, zero literals.**
+  `src/styles/global.css` holds a **palette** of plain CSS vars (`--blue-600`) and a
+  `@theme` block of **semantic tokens** (`--color-accent`) that point at them. Markup may
+  only ever touch the semantic layer — `bg-surface`, `text-content`, `border-line`,
+  `text-on-accent`.
 
-  The palette is deliberately **not** in `@theme`, so no `bg-aqua-600` utility exists and
+  The palette is deliberately **not** in `@theme`, so no `bg-blue-600` utility exists and
   the only way to get colour into markup is through a role. If a role is missing, add one
   there; never write a hex, an `rgb()`, or a stock Tailwind colour like `text-white`.
 
-  There is **no dark mode** — no `dark:` variant, no `data-theme`, `color-scheme: light`.
+  There is **no light mode** — no `dark:` variant, no `data-theme`, `color-scheme: dark`.
   Don't reintroduce one token at a time; it's a whole second palette or nothing.
 
-  **The brand colour `#71cfd7` is `accent-soft`, not `accent`.** At 1.73:1 on the cream
-  ground it is a *fill only* — it cannot be text, a link, or a boundary. `accent` is the
-  deep teal `#076b72` derived at the same hue (6.03:1). Reaching for the bright aqua to
-  colour text is the one mistake this palette invites; body text on it is 9.98:1, which
-  is why it works as the nav pill, the inline-code wash and the footer link hover.
+  The palette is Chirpy's dark scheme (`_sass/colors/typography-dark.scss`), as
+  bentobaux.github.io runs it: `#1b1b1e` page, `#1e1e1e` sidebar and cards
+  (`surface-sunken` / `surface-raised`), `#151515` code blocks (`surface-code`),
+  `#afb0b1` body text (`content`), `#cccccc` headings (`content-strong`, bound to
+  h1–h6 in `@layer base` — a heading that sets a colour class must use
+  `text-content-strong`), and one blue, `#8ab4f8`, for links (8.15:1) with a `#526c96`
+  hairline under content links (`accent-line`). Cards lift off the page with
+  `shadow-card` / `shadow-card-hover` (Chirpy's deep drop plus a hairline ring). The one
+  colour not taken from Chirpy is `accent-hover` (`#aecbfa`); Chirpy has no hover tone.
 
-  Two more contrast rules: text on the **pastel** tiers (`accent-soft`, `highlight-soft`)
-  is always `content`, and the **deep teal is unusable on the ink band** (2.61:1) —
-  inside `surface-inverse`, links hover to `accent-soft` (9.04:1). Any subtree on
-  `surface-inverse` needs the `.on-inverse` class so the focus ring switches to the
-  pastel salmon; without it the ring is 2.86:1 and effectively invisible.
-
-  Don't raise the chroma of `aqua-600`/`aqua-700`: sRGB has no saturated aqua at
-  text-safe lightness (max ~0.082 at L48), so it silently clips and shifts hue.
+  `accent-soft` (the dark slate `#2b383e`) is a **fill only**; text on it is `content`.
+  `surface-inverse` is the light heading grey, kept for the inverse-button demo on
+  `/styles`; blue is under 2:1 on it, so any subtree there needs the `.on-inverse` class
+  to switch the focus ring to the slate tier.
 
 - **Three colours are mirrored outside CSS** and must be changed in step:
   `src/theme.ts` (favicon + `<meta name="theme-color">`, which can't resolve a `var()`)
-  and the `--gl-*` triples in `global.css` (the WebGL palette, since GLSL can't read CSS
-  variables). Both sides carry comments pointing at the other.
+  and the palette in `global.css`. Both sides carry comments pointing at the other.
 
 - **Typography: one responsive ladder, two layers, one class per element.** Identical
   architecture to the colours. A **ramp** of plain vars (`--step-h1`) lives on `:root`
-  outside `@theme` and steps at `48rem` and `64rem`; a `@theme` block of **role tokens**
+  outside `@theme` (only `display` steps, at `48rem` and `64rem` — every other size is
+  Chirpy's fixed rem value); a `@theme` block of **role tokens**
   (`--text-h1`) points at it. Markup only ever touches the role.
 
   A role carries **size + line-height + tracking + weight**, so `class="text-h1"` is the
@@ -128,8 +132,9 @@ src/
   a breakpoint variant. The ramp is responsive in CSS; `sm:text-4xl` is the old way and
   is now wrong on both counts.
 
-  Nine roles: `display` (the homepage hero alone, 80px at desktop), `h1` (page and
-  article titles), `h2`, `h3`, `body` (**the default** — `@layer base` sets it on
+  Eleven roles: `display` (the largest role, 48px at desktop), `title` (the sidebar site
+  title, Source Sans 900 at 1.75rem as Chirpy sets it), `h1` (page and article titles,
+  2rem), `h2` (1.54rem), `h3` (1.36rem), `h4` (1.18rem, related-post card titles), `body` (**the default** — `@layer base` sets it on
   `body`, so most paragraphs need no class), `body-sm`, `caption` (meta, dates, nav,
   buttons), `label` (ALL-CAPS eyebrows and chips, the one positive tracking), `micro`.
   `/styles` renders every one of them live and **throws at build time** if a `--text-*`
@@ -137,8 +142,9 @@ src/
 
   **Tailwind's stock scale is deleted.** `--text-*: initial`, `--leading-*: initial` and
   `--tracking-*: initial` mean `text-4xl`, `leading-snug` and `tracking-tight` do not
-  exist, the same way no `bg-aqua-600` exists. `--font-weight-*` is trimmed to the four
-  loaded faces (400/500/600/700), so `font-extrabold` is gone too — asking for a weight
+  exist, the same way no `bg-blue-600` exists. `--font-weight-*` is trimmed to the
+  loaded faces (400/500/600/700; 900 is reachable only through the `title` role), so
+  `font-extrabold` and `font-black` are gone too — asking for a weight
   the browser would have to synthesize is now inexpressible.
 
   **Two traps in that enforcement.** Tailwind does **not** error on an unknown utility —
@@ -152,18 +158,46 @@ src/
   (weights are emitted after sizes); that is the sanctioned emphasis escape hatch, and
   it's why `Button`'s base `font-medium` overrides every role it wraps.
 
-- **Oswald is the site-wide typeface** (`--font-sans`), used for all text including
-  headings. **Inter is reserved for the header nav only**, exposed as `--font-display`
-  so the header can reach for it via `font-display`. The `font-display` utility should
-  not be used anywhere else.
+- **Chirpy's type pairing.** Source Sans 3 is the body face (`--font-sans`, weights
+  400–700 with a real italic, plus 900 for the site title); Lato is bound to `h1`–`h6` as `--font-display`, loaded at
+  400 and 700 only. Chirpy sets headings at **400**, so the heading roles carry weight 400
+  and zero tracking. `font-display` is also used directly for the monogram. Article text in `.prose` and
+  `.chirpy-content` is Chirpy's `.content` size: `--step-content`, 1.08rem, 1.03rem from
+  1200px. Code uses the system monospace stack; no mono webfont is loaded.
 
-  **Oswald has no italic.** Never put `italic` on text; the browser would synthesize
-  a mechanical oblique. The header nav (Inter) has real italics.
+  **Lato has no italic loaded.** Never put `italic` on a heading — the browser would
+  synthesize one. Body italic is fine.
 
   The `.prose` remap in `global.css` is **mandatory, not cosmetic**:
   `@tailwindcss/typography` hardcodes its own scale and never reads `--text-*`, so
   without it markdown headings keep the plugin's sizes and its `font-weight: 800` on h1 —
   a face loaded in neither family.
+
+## Markdown headings and the post layout
+
+`astro.config.mjs` names Sätteri (Astro 7's default processor) explicitly only to add
+`src/lib/heading-anchors.mjs`, which gives every h2–h5 an `id` and an **empty**
+`<a class="heading-anchor">`; the `#` is drawn by CSS. Keep the anchor empty: Astro builds
+`render()`'s `headings` text (and so the post's Contents list) from heading text, and a
+literal `#` would leak into it. The plugin assigns ids itself because Astro's heading-ids
+plugin runs *after* user plugins; it keeps existing ids and uses the same github-slugger,
+so ids and the TOC stay in step.
+
+**Math:** `$…$` and `$$…$$` are typeset by KaTeX at build time (`features: { math: true }`
+plus `src/lib/katex-math.mjs`), so no math JS ships. That plugin must stay an **mdast**
+plugin: Shiki runs before every user hast plugin and turns a `$$` block into a plaintext
+code panel first. KaTeX's CSS and fonts are imported by `ArticleLayout` only.
+
+**Images in posts are served full size in their own format, deliberately.**
+`src/lib/keep-image-format.mjs` sets `format` on each local markdown image, so a PNG stays a
+full-resolution PNG instead of Astro's default WebP. `ArticleLayout` likewise renders the
+`cover` as a plain `<img src={cover.src}>`, which ships the original file untouched. Both
+trade page weight for downloadable full-res renders; don't swap them back to `<Image>`.
+
+`ArticleLayout` is Chirpy's post layout (header meta, 40:21 preview, read time at 180 wpm,
+tag/share tail, Further Reading, Older/Newer, sticky Contents in `SidePanel`). The parts
+of Chirpy's post that need JS — image lightbox, code copy button, copy-link button, TOC
+active highlight — are deliberately absent.
 
 ## Adding a demo
 

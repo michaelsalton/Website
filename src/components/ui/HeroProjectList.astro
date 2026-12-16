@@ -8,12 +8,10 @@ const projects = await getProjects();
   <p>I'm currently working on</p>
   {projects.map((p) => (
     <a
-      href={p.data.link ?? `/${p.id}`}
-      {...(p.data.link ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      href={`/${p.id}`}
       class="group transition-colors hover:text-accent"
     >
-      <span class="group-hover:hidden">{p.data.title}</span>
-      <span class="hidden group-hover:inline">{p.data.summary}</span>
+      {p.data.summary}
     </a>
   ))}
 </div>

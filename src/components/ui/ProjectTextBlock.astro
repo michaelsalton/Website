@@ -1,0 +1,16 @@
+---
+interface Props {
+  text: string;
+  alt?: boolean;
+}
+
+const { text, alt = false } = Astro.props;
+---
+
+<section
+  class:list={["flex min-h-dvh items-center px-4 sm:px-6", alt ? "bg-surface-sunken" : "bg-surface"]}
+>
+  <div class="mx-auto max-w-5xl">
+    <p class="text-h1 text-content">{text}</p>
+  </div>
+</section>

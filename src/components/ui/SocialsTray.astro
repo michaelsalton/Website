@@ -3,22 +3,28 @@ import { SOCIALS } from '../../consts';
 import SocialIcon from './SocialIcon.astro';
 
 interface Props {
+  align?: 'center' | 'start';
   class?: string;
   style?: string;
 }
 
-const { class: className, ...attrs } = Astro.props;
+const { align = 'center', class: className, ...attrs } = Astro.props;
 ---
 
 <div
   class:list={[
-    'flex flex-col items-center gap-4',
+    'flex flex-col gap-4',
+    align === 'center' ? 'items-center' : 'items-start',
     className,
   ]}
   {...attrs}
 >
   <p class="text-caption text-content-subtle">Contact me</p>
-  <ul class="inline-flex items-center gap-2" aria-label="Social links">
+  {/* -ml-2.5 lines the first icon's glyph up with the text above, past its padding. */}
+  <ul
+    class:list={['inline-flex items-center gap-2', align === 'start' && '-ml-2.5']}
+    aria-label="Social links"
+  >
     {SOCIALS.map((s) => (
       <li>
         <SocialIcon href={s.href} label={s.label} />

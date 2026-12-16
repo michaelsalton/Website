@@ -9,12 +9,12 @@
  * pointing at the other; if you change a value here, change the matching palette entry
  * in `src/styles/global.css`, and vice versa.
  *
- *   surface  → --color-surface  → --ink-900
- *   accent   → --color-accent   → --aqua-200
- *   onAccent → --color-on-accent → --ink-900
+ *   surface  → --color-surface  → --gray-900
+ *   accent   → --color-accent   → --blue-300
+ *   onAccent → --color-on-accent → --gray-900
  */
 export const THEME_HEX = {
-  surface: '#08191e',
-  accent: '#71cfd7',
-  onAccent: '#08191e',
+  surface: '#1b1b1e',
+  accent: '#8ab4f8',
+  onAccent: '#1b1b1e',
 } as const;

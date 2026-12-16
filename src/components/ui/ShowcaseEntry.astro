@@ -1,0 +1,86 @@
+---
+/**
+ * One entry on a Chirpy "tab" page (/research, the projects index): the whole write-up
+ * inline rather than a card that links away. Mirrors the markup Chirpy emits for a
+ * markdown tab page — an h2 title with a hover `#` anchor, the cover at full column width,
+ * an optional bold 🔗 line, the body (slot), `**Type:**`-style meta lines joined by `<br>`,
+ * and a row of plain links separated by three non-breaking spaces.
+ *
+ * Must sit inside a `.chirpy-content` container, which carries Chirpy's content rules
+ * (heading sizes and margins, 20px image radius, list indents, link hairlines). The page
+ * places the `<hr>` separators.
+ */
+
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  /** Fragment id for the heading, normally the collection entry id. */
+  id: string;
+  title: string;
+  /** Chirpy's research tab wraps each title in `**…**`. */
+  bold?: boolean;
+  cover?: ImageMetadata;
+  coverAlt?: string;
+  /** The bold "🔗 Play on itch.io" line under the image. */
+  cta?: { href: string; label: string };
+  /** `**Type:** Seminar Paper` style lines. */
+  meta?: { label: string; value: string }[];
+  /** Trailing links, e.g. "Read Paper (PDF)". */
+  links?: { href: string; label: string }[];
+}
+
+const { id, title, bold = false, cover, coverAlt, cta, meta = [], links = [] } = Astro.props;
+const external = (href: string) => /^https?:\/\//.test(href);
+const linkAttrs = (href: string) =>
+  external(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+---
+
+<h2 id={id}>
+  <span>{bold ? <strong>{title}</strong> : title}</span
+  ><a href={`#${id}`} class="heading-anchor" aria-label={`Link to ${title}`}></a>
+</h2>
+
+{cover && (
+  <div class="showcase-cover">
+    <Image
+      src={cover}
+      alt={coverAlt ?? ''}
+      loading="lazy"
+      widths={[640, 960, 1440, 1920]}
+      sizes="(min-width: 80rem) 52rem, (min-width: 64rem) 66vw, 100vw"
+    />
+  </div>
+)}
+
+{cta && (
+  <p>
+    <strong>
+      🔗<a href={cta.href} {...linkAttrs(cta.href)}>{cta.label}</a>
+    </strong>
+  </p>
+)}
+
+<slot />
+
+{meta.length > 0 && (
+  <p>
+    {meta.map((m, i) => (
+      <>
+        {i > 0 && <br />}
+        <strong>{m.label}:</strong> {m.value}
+      </>
+    ))}
+  </p>
+)}
+
+{links.length > 0 && (
+  <p>
+    {links.map((l, i) => (
+      <>
+        {i > 0 && '   '}
+        <a href={l.href} {...linkAttrs(l.href)}>{l.label}</a>
+      </>
+    ))}
+  </p>
+)}

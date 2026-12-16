@@ -1,0 +1,113 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  images: { src: ImageMetadata; alt: string }[];
+  /** Extra classes on each slide image, e.g. to crop to a fixed aspect ratio. */
+  imageClass?: string;
+  sizes?: string;
+}
+
+const { images, imageClass, sizes = '100vw' } = Astro.props;
+---
+
+{images.length > 0 && (
+  <section class="relative bg-surface-raised">
+    <div class="project-showcase relative overflow-hidden">
+      <div class="showcase-track flex transition-transform duration-500 ease-in-out">
+        {images.map((img) => (
+          <div class="min-w-full">
+            <Image
+              src={img.src}
+              alt={img.alt}
+              class:list={['block h-auto w-full', imageClass]}
+              widths={[640, 1024, 1536, 2048]}
+              sizes={sizes}
+            />
+          </div>
+        ))}
+      </div>
+
+      {images.length > 1 && (
+        <button
+          type="button"
+          class="showcase-prev absolute left-4 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-surface/80 text-content transition-colors hover:bg-surface"
+          aria-label="Previous image"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 18l-6-6 6-6"></path>
+          </svg>
+        </button>
+      )}
+
+      {images.length > 1 && (
+        <button
+          type="button"
+          class="showcase-next absolute right-4 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-surface/80 text-content transition-colors hover:bg-surface"
+          aria-label="Next image"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18l6-6-6-6"></path>
+          </svg>
+        </button>
+      )}
+    </div>
+
+    {images.length > 1 && (
+      <div class="flex justify-center gap-2 py-4">
+        {images.map((_, i) => (
+          <button
+            type="button"
+            class:list={["showcase-dot h-2 w-2 rounded-full transition-colors", i === 0 ? "bg-content" : "bg-content-subtle"]}
+            aria-label={`Go to image ${i + 1}`}
+            data-index={i}
+          ></button>
+        ))}
+      </div>
+    )}
+  </section>
+)}
+
+<script>
+document.querySelectorAll('.project-showcase').forEach((showcase) => {
+  const track = showcase.querySelector('.showcase-track') as HTMLElement;
+  const section = showcase.closest('section')!;
+  const dots = section.querySelectorAll('.showcase-dot');
+  const prev = showcase.querySelector('.showcase-prev');
+  const next = showcase.querySelector('.showcase-next');
+  const count = track.children.length;
+  let current = 0;
+
+  function goTo(index: number) {
+    current = (index + count) % count;
+    track.style.transform = `translateX(-${current * 100}%)`;
+    dots.forEach((dot, i) => {
+      dot.classList.toggle('bg-content', i === current);
+      dot.classList.toggle('bg-content-subtle', i !== current);
+    });
+  }
+
+  let timer = setInterval(() => goTo(current + 1), 3000);
+
+  function resetTimer() {
+    clearInterval(timer);
+    timer = setInterval(() => goTo(current + 1), 3000);
+  }
+
+  prev?.addEventListener('click', () => {
+    goTo(current - 1);
+    resetTimer();
+  });
+  next?.addEventListener('click', () => {
+    goTo(current + 1);
+    resetTimer();
+  });
+  dots.forEach((dot) => {
+    dot.addEventListener('click', () => {
+      goTo(Number((dot as HTMLElement).dataset.index));
+      resetTimer();
+    });
+  });
+});
+</script>

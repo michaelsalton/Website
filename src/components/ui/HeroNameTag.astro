@@ -1,9 +1,14 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 
-type Props = HTMLAttributes<'p'>;
+type Props = HTMLAttributes<'a'>;
 
 const { class: className, ...rest } = Astro.props;
 ---
 
-<p class:list={['text-label text-content uppercase', className]} {...rest}>Michael Salton</p>
+<a
+  href="/"
+  class:list={['text-label text-content uppercase hover:text-accent transition-colors duration-(--duration-fast)', className]}
+  {...rest}
+  >Michael Salton</a
+>

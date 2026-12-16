@@ -1,0 +1,58 @@
+---
+/**
+ * Chirpy's research tab: no visible heading (the topbar names the section) and every
+ * write-up rendered in full on the one page, separated by rules, panel beside it.
+ */
+import { render } from 'astro:content';
+import ShowcaseEntry from '../../components/ui/ShowcaseEntry.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getArticles } from '../../lib/content';
+
+const entries = await Promise.all(
+  (await getArticles('research')).map(async (entry) => ({
+    entry,
+    Content: (await render(entry)).Content,
+  })),
+);
+---
+
+<BaseLayout
+  title="Research"
+  description="Write-ups of rendering and graphics topics I've dug into."
+  section="Research"
+>
+  <div
+    class="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10 xl:grid xl:grid-cols-[minmax(0,1fr)_15rem] xl:gap-10"
+  >
+    <section aria-labelledby="research-heading">
+      <h1 id="research-heading" class="sr-only">Research</h1>
+
+      {entries.length === 0 ? (
+        <p class="text-body text-content-muted">No research write-ups yet.</p>
+      ) : (
+        <div class="chirpy-content">
+          {entries.map(({ entry, Content }) => (
+            <>
+              <ShowcaseEntry
+                id={entry.id}
+                title={entry.data.title}
+                bold
+                cover={entry.data.cover}
+                coverAlt={entry.data.coverAlt}
+                meta={[
+                  ...(entry.data.type ? [{ label: 'Type', value: entry.data.type }] : []),
+                  { label: 'Year', value: String(entry.data.date.getFullYear()) },
+                ]}
+                links={entry.data.links}
+              >
+                <Content />
+              </ShowcaseEntry>
+              {/* Chirpy's research tab closes every entry, the last included, with a rule. */}
+              <hr />
+            </>
+          ))}
+        </div>
+      )}
+    </section>
+  </div>
+</BaseLayout>
